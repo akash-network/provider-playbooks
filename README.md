@@ -84,7 +84,7 @@ before invoking a role.
   Akash `provider-configs` database to derive model, memory, interface, and
   Fabric Manager settings automatically
 - Rook-Ceph persistent storage
-- NGINX Gateway Fabric, cert-manager, and Akash Gateway
+- Envoy Gateway, cert-manager, and Akash Gateway
 - Akash provider, hostname operator, and inventory operator (optional in-cluster Akash node)
 - Optional Tailscale access with Kubernetes API TLS SAN integration
 

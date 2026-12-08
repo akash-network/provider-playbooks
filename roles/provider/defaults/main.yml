@@ -2,16 +2,16 @@
 helm_install_version: v4.2.4
 helm_install_script: get-helm-4
 
-# Gateway API / NGINX Gateway Fabric (replaces ingress-nginx for provider edge)
-ngf_version: "2.9.0"
+# Envoy Gateway (Gateway API data plane; also pins the Gateway API CRDs it ships, v1.6.1)
+envoy_gateway_version: "v1.9.4"
 cert_manager_chart_version: v1.19.1
 
 akash_node_chart_version: "18.0.0"
-akash_gateway_chart_version: "1.2.1"
-akash_provider_chart_version: "19.0.3"
-akash_hostname_operator_chart_version: "19.0.4"
-akash_inventory_operator_chart_version: "19.0.3"
-provider_version: "0.16.4"
+akash_gateway_chart_version: "1.3.0"
+akash_provider_chart_version: "20.0.0"
+akash_hostname_operator_chart_version: "20.0.0"
+akash_inventory_operator_chart_version: "20.0.0"
+provider_version: "0.17.0"
 
 # ACME / Let's Encrypt — set by setup_provider.sh (host_vars) or override manually
 # acme_dns_provider: none | cloudflare | gcp

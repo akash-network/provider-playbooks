@@ -19,7 +19,7 @@ rook_ceph_image_tag: v19.2.6-20260818
 rook_ceph_minimum_upgrade_version: "19.2.0-0"
 rook_ceph_target_ceph_version: "19.2.6-0"
 rook_ceph_secure_key_version: "19.2.6-0"
-ngf_version: "2.9.0"
+envoy_gateway_version: "v1.9.4"
 cert_manager_chart_version: v1.19.1
 gpu_operator_version: v26.7.2
 gpu_cuda_version: "13.0"
@@ -30,8 +30,8 @@ akt_linux_amd64_sha256: "0ba61ba1de49543698a237b58cc316ea68a3b6fbaeb64203aabb65a
 
 # Akash chart pins from akash-network/helm-charts.
 akash_node_chart_version: "18.0.0"
-akash_gateway_chart_version: "1.2.1"
-akash_provider_chart_version: "19.0.3"
-akash_hostname_operator_chart_version: "19.0.4"
-akash_inventory_operator_chart_version: "19.0.3"
-provider_version: "0.16.4"
+akash_gateway_chart_version: "1.3.0"
+akash_provider_chart_version: "20.0.0"
+akash_hostname_operator_chart_version: "20.0.0"
+akash_inventory_operator_chart_version: "20.0.0"
+provider_version: "0.17.0"
