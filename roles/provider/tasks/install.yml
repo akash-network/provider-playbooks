@@ -54,44 +54,40 @@
     wait: false
   when: install_akash_node | bool
 
-# --force-conflicts lets a re-run upgrade CRDs first applied by an older playbook or by hand.
-- name: Apply Gateway API experimental CRDs for NGINX Gateway Fabric
+# Envoy Gateway CRD chart: Gateway API (experimental channel, incl. TCPRoute) + Envoy Gateway CRDs.
+# Helm never upgrades chart CRDs, so render and apply them; --force-conflicts takes over CRDs first
+# applied by NGINX Gateway Fabric, an older playbook or by hand.
+- name: Apply Gateway API and Envoy Gateway CRDs
   ansible.builtin.shell: |
     set -euo pipefail
-    kubectl kustomize "https://github.com/nginx/nginx-gateway-fabric/config/crd/gateway-api/experimental?ref=v{{ ngf_version }}" | kubectl apply --server-side --force-conflicts -f -
+    helm template eg-crds oci://docker.io/envoyproxy/gateway-crds-helm --version {{ envoy_gateway_version }} \
+      --set crds.gatewayAPI.enabled=true \
+      --set crds.gatewayAPI.channel=experimental \
+      --set crds.envoyGateway.enabled=true \
+      | kubectl apply --server-side --force-conflicts -f -
   args:
     executable: /bin/bash
-  register: ngf_crd_apply
-  changed_when: ngf_crd_apply.rc == 0
-  failed_when: ngf_crd_apply.rc != 0
+  register: eg_crd_apply
+  changed_when: eg_crd_apply.rc == 0
+  failed_when: eg_crd_apply.rc != 0
 
-# Helm installs chart CRDs only on first install and never upgrades them, so apply NGF's own
-# CRDs (gateway.nginx.org) explicitly for the pinned version.
-- name: Apply NGINX Gateway Fabric CRDs
-  ansible.builtin.shell: |
-    set -euo pipefail
-    kubectl apply --server-side --force-conflicts -f "https://raw.githubusercontent.com/nginx/nginx-gateway-fabric/v{{ ngf_version }}/deploy/crds.yaml"
-  args:
-    executable: /bin/bash
-  register: ngf_own_crd_apply
-  changed_when: ngf_own_crd_apply.rc == 0
-  failed_when: ngf_own_crd_apply.rc != 0
-
-- name: Stage NGINX Gateway Fabric Helm values
-  ansible.builtin.copy:
-    src: nginx-gateway-fabric-values.yaml
-    dest: /root/provider/nginx-gateway-fabric-values.yaml
-    mode: '0644'
-
-- name: Install NGINX Gateway Fabric (Gateway API data plane)
+# GatewayNamespace mode: Envoy runs in the Gateway's namespace (akash-gateway) as the DaemonSet the
+# akash-gateway chart's EnvoyProxy describes, on host ports 80/443/8443/8444.
+- name: Install Envoy Gateway controller
   kubernetes.core.helm:
-    name: ngf
-    chart_ref: oci://ghcr.io/nginx/charts/nginx-gateway-fabric
-    chart_version: "{{ ngf_version }}"
-    release_namespace: nginx-gateway
+    name: eg
+    chart_ref: oci://docker.io/envoyproxy/gateway-helm
+    chart_version: "{{ envoy_gateway_version }}"
+    release_namespace: envoy-gateway-system
     create_namespace: true
-    values_files:
-      - /root/provider/nginx-gateway-fabric-values.yaml
+    skip_crds: true
+    values:
+      config:
+        envoyGateway:
+          provider:
+            kubernetes:
+              deploy:
+                type: GatewayNamespace
     wait: true
     wait_timeout: 600s
 

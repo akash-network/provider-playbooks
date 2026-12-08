@@ -36,10 +36,6 @@
       ansible.builtin.command: kubectl -n akash-gateway wait certificate/wildcard-ingress --for=condition=ready --timeout=900s
       changed_when: false
 
-    - name: Restart NGINX Gateway Fabric to pick up TLS Secret
-      ansible.builtin.command: kubectl -n nginx-gateway rollout restart deployment -l app.kubernetes.io/name=nginx-gateway-fabric
-      changed_when: true
-
 - name: ACME TLS via Google Cloud DNS
   when: acme_dns_provider | default('none') == 'gcp'
   block:
@@ -62,10 +58,6 @@
     - name: Wait for wildcard Certificate to be Ready
       ansible.builtin.command: kubectl -n akash-gateway wait certificate/wildcard-ingress --for=condition=ready --timeout=900s
       changed_when: false
-
-    - name: Restart NGINX Gateway Fabric to pick up TLS Secret
-      ansible.builtin.command: kubectl -n nginx-gateway rollout restart deployment -l app.kubernetes.io/name=nginx-gateway-fabric
-      changed_when: true
 
 - name: Self-signed placeholder wildcard TLS (no ACME)
   when: acme_dns_provider | default('none') not in ['cloudflare', 'gcp']
