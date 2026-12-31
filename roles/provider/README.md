@@ -3,7 +3,7 @@
 Installs the pinned Akash provider stack and its Gateway API dependencies:
 
 - Optional in-cluster Akash node (disabled by default; the provider targets a public RPC)
-- NGINX Gateway Fabric and experimental Gateway API CRDs
+- Envoy Gateway and experimental Gateway API CRDs
 - cert-manager and wildcard/default TLS secrets
 - Akash Gateway
 - hostname and inventory operators
@@ -15,14 +15,17 @@ The provider defaults to the public Akash RPC proxy (`node: https://rpc.akt.dev/
 To run your own node instead, set `install_akash_node: true`.
 That installs the `akash-node` chart and points the provider at the in-cluster service (`http://akash-node-1:26657`) automatically.
 
-Chart and application versions are centralized in `versions.yml`. NGINX
-Gateway Fabric CRDs and its Helm chart always use the same version.
+Chart and application versions are centralized in `versions.yml`. The Gateway API
+CRDs come from the Envoy Gateway CRD chart of the same version (`envoy_gateway_version`).
 
-NGINX Gateway Fabric snippets are enabled for the SnippetsFilters used by
-provider v0.16.4 and later. Existing installations must also enable
-`nginxGateway.snippets.enable` on their NGF Helm release before upgrading the
-provider and hostname operator. Updating only the Akash charts does not change
-NGF's configuration.
+Envoy Gateway runs in GatewayNamespace mode: the Envoy proxy is a DaemonSet in
+`akash-gateway` on host ports 80/443/8443/8444, configured by the `akash-gateway`
+chart. Provider v0.17 supports only Envoy Gateway and NGINX Gateway Fabric (not
+ingress-nginx).
+
+This role installs new providers. To move an existing provider from NGINX Gateway
+Fabric to Envoy Gateway, follow the
+[Envoy Gateway migration guide](https://akash.network/docs/providers/operations/envoy-gateway-migration/).
 
 Persistent storage is opt-in. When `has_persistent_storage` is true, the role
 requires the exact Akash-labelled `storage_class_name` and proves that it can
